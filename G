@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拉密牌 回合計時器</title>
+<style>
+  body { font-family: sans-serif; background: #0e0f13; color: #f1f3f7; text-align: center; }
+  .big { font-size: 80px; margin: 20px 0; }
+  button, input { font-size: 16px; margin: 5px; padding: 8px 14px; }
+  .log { font-family: monospace; font-size: 12px; background:#111; padding:6px; margin:10px; max-height:150px; overflow:auto; text-align:left; }
+  .players { margin: 10px; }
+</style>
+</head>
+<body>
+<h1>拉密牌 回合計時器</h1>
+<div class="big" id="timeLeft">02:00</div>
+<div>
+  <button id="startBtn">開始</button>
+  <button id="pauseBtn">暫停</button>
+  <button id="resetBtn">重置</button>
+</div>
+<div>
+  <label>每回合秒數：<input id="turnSeconds" type="number" min="10" max="600" value="120"></label>
+  <button id="applyBtn">套用</button>
+</div>
+<div class="players">
+  <label>玩家：
+    <input id="p1" value="玩家1" size="5">
+    <input id="p2" value="玩家2" size="5">
+    <input id="p3" value="玩家3" size="5">
+    <input id="p4" value="玩家4" size="5">
+  </label>
+</div>
+<div>
+  <button id="prevBtn">上一位</button>
+  <span id="currentPlayer">目前：玩家1</span>
+  <button id="nextBtn">下一位</button>
+</div>
+<div class="log" id="log"></div>
+
+<script>
+let duration = 120;
+let remaining = duration;
+let timer = null;
+let current = 0;
+
+const timeLeft = document.getElementById("timeLeft");
+const log = document.getElementById("log");
+const players = [document.getElementById("p1"),document.getElementById("p2"),
+                 document.getElementById("p3"),document.getElementById("p4")];
+const currentPlayer = document.getElementById("currentPlayer");
+
+function updateDisplay() {
+  let m = Math.floor(remaining/60).toString().padStart(2,'0');
+  let s = (remaining%60).toString().padStart(2,'0');
+  timeLeft.textContent = `${m}:${s}`;
+}
+function showPlayer() {
+  currentPlayer.textContent = "目前：" + players[current].value;
+}
+updateDisplay(); showPlayer();
+
+document.getElementById("startBtn").onclick = () => {
+  if(timer) return;
+  timer = setInterval(()=>{
+    if(remaining>0) {
+      remaining--;
+      updateDisplay();
+    } else {
+      clearInterval(timer); timer=null;
+      log.textContent += `${players[current].value} 超時！\n`;
+    }
+  },1000);
+};
+
+document.getElementById("pauseBtn").onclick = () => {
+  clearInterval(timer); timer=null;
+};
+document.getElementById("resetBtn").onclick = () => {
+  clearInterval(timer); timer=null;
+  remaining=duration; updateDisplay();
+};
+
+document.getElementById("applyBtn").onclick = () => {
+  let val = parseInt(document.getElementById("turnSeconds").value)||60;
+  if(val<10) val=10; if(val>600) val=600;
+  duration=val; remaining=val;
+  updateDisplay();
+  log.textContent += `設定改為 ${val} 秒\n`;
+};
+
+document.getElementById("nextBtn").onclick = () => {
+  clearInterval(timer); timer=null;
+  current = (current+1)%players.length;
+  remaining=duration; updateDisplay(); showPlayer();
+  log.textContent += `換到 ${players[current].value}\n`;
+};
+document.getElementById("prevBtn").onclick = () => {
+  clearInterval(timer); timer=null;
+  current = (current-1+players.length)%players.length;
+  remaining=duration; updateDisplay(); showPlayer();
+  log.textContent += `回到 ${players[current].value}\n`;
+};
+</script>
+</body>
+</html>
